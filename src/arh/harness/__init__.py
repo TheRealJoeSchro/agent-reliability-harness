@@ -1,0 +1,1 @@
+"""Core harness: run loop, scoring, and failure taxonomy."""

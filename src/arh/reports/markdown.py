@@ -1,0 +1,1 @@
+"""Markdown report renderer (step 7): single-command run to report.md."""

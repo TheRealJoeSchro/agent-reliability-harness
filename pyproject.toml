@@ -1,0 +1,30 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "agent-reliability-harness"
+version = "0.1.0"
+description = "Score any retrieval-grounded or task-based LLM agent: task success, citation grounding, false-positive rate on absent content, failure taxonomy, latency, and cost."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Joe Schroeder" }]
+keywords = ["llm", "evaluation", "rag", "agents", "reliability"]
+dependencies = [
+    "pydantic>=2.0",
+]
+
+[project.optional-dependencies]
+judge = ["anthropic>=0.40"]
+phoenix = ["arize-phoenix>=4.0", "openinference-semantic-conventions>=0.1"]
+dev = ["pytest>=8.0", "ruff>=0.4"]
+
+[project.scripts]
+arh = "arh.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/arh"]
+
+[tool.ruff]
+line-length = 100
