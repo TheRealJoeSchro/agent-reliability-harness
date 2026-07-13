@@ -11,3 +11,4 @@ venv/
 .env
 reports_out/
 examples/cuad_parity/out*/
+squad_report.*
