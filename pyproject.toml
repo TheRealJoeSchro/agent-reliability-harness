@@ -17,7 +17,7 @@ dependencies = [
 
 [project.optional-dependencies]
 judge = ["anthropic>=0.40"]
-phoenix = ["arize-phoenix>=4.0", "openinference-semantic-conventions>=0.1"]
+phoenix = ["arize-phoenix-otel>=0.6", "arize-phoenix-client>=1.0", "pandas>=2.0"]
 dev = ["pytest>=8.0", "ruff>=0.4"]
 
 [project.scripts]

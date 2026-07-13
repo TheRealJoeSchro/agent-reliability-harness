@@ -46,8 +46,47 @@ CI-friendly.
 
 ## Integrations
 
-- **Arize Phoenix** (flagship): eval runs are logged to Phoenix as traces + eval
-  results, viewable natively in the Phoenix UI.
+### Arize Phoenix (flagship)
+
+Harness runs are logged to Phoenix using its native concepts — no custom JSON blobs:
+
+- one OpenInference **CHAIN span per task** (input/output, duration = task latency)
+  with a **RETRIEVER child span** carrying the retrieved segments as document
+  attributes;
+- every metric is a **span annotation**: `task_success`, `fp_on_absent`,
+  `grounding_hit`, `retrieval_hit`, `failure_category`, `match_type` land with
+  `annotator_kind="CODE"`; the optional LLM judge lands as a separate `llm_judge`
+  annotation with `annotator_kind="LLM"` — headline and judge scores are never merged;
+- score conventions are chosen so Phoenix's mean-score aggregates equal the report's
+  headline numbers (e.g. mean of `fp_on_absent` == the FP-on-absent rate).
+
+The integration is a sink behind a `--phoenix` flag: fully optional, zero impact on
+core runs, and `arize-phoenix` is never imported unless you install the extra.
+
+#### Local demo (CUAD replay -> Phoenix)
+
+```bash
+git clone <this-repo> && cd agent-reliability-harness
+python3 -m venv .venv && source .venv/bin/activate
+pip install -e ".[phoenix]" arize-phoenix
+
+# Terminal 1: local Phoenix
+phoenix serve                      # UI at http://localhost:6006
+
+# Terminal 2: convert the frozen CUAD outputs and replay them with --phoenix
+source .venv/bin/activate
+python examples/cuad_parity/convert_cuad.py \
+    --cuad /path/to/cuad-rag-eval --out examples/cuad_parity/out
+python examples/cuad_parity/check_parity.py \
+    --cuad /path/to/cuad-rag-eval --converted examples/cuad_parity/out --phoenix
+```
+
+Open http://localhost:6006 and select the `cuad-replay-parity` project: 410 task
+traces, each with its retrieval child span, and the per-span annotations in the
+feedback column. Annotation ingestion is asynchronous — give it ~15 seconds before
+checking aggregate scores. Phoenix persists data under `~/.phoenix`, so re-running
+the demo into the same project name accumulates spans; pass
+`--phoenix-project <name>` for a fresh project.
 
 ## Roadmap (post-v1)
 

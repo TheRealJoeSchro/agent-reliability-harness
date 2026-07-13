@@ -54,6 +54,8 @@ def main() -> None:
     ap.add_argument("--converted", required=True)
     ap.add_argument("--report", default="report.txt", help="Old report file name to diff against")
     ap.add_argument("--scored", default="scored_results.jsonl")
+    ap.add_argument("--phoenix", action="store_true", help="Log the run to Arize Phoenix")
+    ap.add_argument("--phoenix-project", default="cuad-replay-parity")
     args = ap.parse_args()
 
     cuad = Path(args.cuad)
@@ -201,6 +203,12 @@ def main() -> None:
         cm = report.by_category[name]
         fp_n = round(cm.fp_on_absent_rate * cm.n_absent) if cm.fp_on_absent_rate else 0
         check(f"FP breakdown [{name}]", fp_n, int(count))
+
+    # --- Optional sink: log the run to Phoenix (zero impact when flag absent) ---
+    if args.phoenix:
+        from arh.integrations.phoenix import log_run_to_phoenix
+
+        log_run_to_phoenix(report, taskset, sources, project_name=args.phoenix_project)
 
     # --- Verdict ---
     if FAILURES:
