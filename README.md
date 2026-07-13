@@ -28,12 +28,44 @@ Extracted and generalized from [cuad-rag-eval](https://github.com/TheRealJoeSchr
 
 ## Quickstart
 
+Run the SQuAD 2.0 demo — no API keys, no network, fully deterministic. It scores an
+intentionally weak baseline agent (word-overlap retrieval + sentence extraction) on a
+120-task slice of SQuAD 2.0 (60 answerable, 60 unanswerable), so every headline metric
+is measured, including FP-on-absent:
+
 ```bash
+git clone <this-repo> && cd agent-reliability-harness
+python3 -m venv .venv && source .venv/bin/activate
 pip install -e .
-arh run --adapter <adapter> --tasks tasks.jsonl --out report.md
+python examples/squad_demo/run_demo.py --out squad_report.json
 ```
 
-(Not functional yet — scaffold in progress.)
+Expected output — a real characterization of an unreliable agent, which is the point:
+
+```
+============================================================
+AGENT RELIABILITY REPORT — naive baseline on SQuAD 2.0 slice
+============================================================
+  FP on absent content:   80.0%  (over 60 absent tasks)
+  Task success rate:      10.0%  (120 tasks)
+  Grounding (IoU>=0.5):     0.0%  (over 60 present tasks)
+  Retrieval recall:       85.0%
+  Failure taxonomy:      {'wrong_extraction': 48, 'hallucination': 48, ...}
+```
+
+The baseline asserts an answer whenever it finds superficial word overlap, so it
+hallucinates on 80% of unanswerable questions — exactly the failure mode the harness
+puts on the front page. The full per-task report (with per-article category breakdown)
+lands in `squad_report.json`. To adapt this to your own agent, implement
+`AgentAdapter.run_task(task) -> AgentAnswer` (see
+`examples/squad_demo/run_demo.py`) and point it at a task set in the JSONL schema
+(`examples/squad_demo/data/taskset.jsonl` is a working example; regenerate or resize
+it with `examples/squad_demo/build_taskset.py`).
+
+The demo data is a slice of the [SQuAD 2.0](https://rajpurkar.github.io/SQuAD-explorer/)
+dev set (Rajpurkar, Jia & Liang, 2018), used under
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); see
+`examples/squad_demo/data/NOTICE`. The harness code itself is MIT.
 
 ## Replay adapters for regression testing
 
