@@ -23,6 +23,7 @@ from pathlib import Path
 
 from arh.adapters.base import AgentAdapter, AgentAnswer, Citation, RetrievedSegment
 from arh.harness.runner import run_taskset
+from arh.reports.markdown import render_markdown
 from arh.tasks.taskset import Task, load_taskset
 
 DATA_DIR = Path(__file__).parent / "data"
@@ -86,6 +87,7 @@ class NaiveOverlapAgent(AgentAdapter):
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="squad_report.json")
+    ap.add_argument("--md", default="squad_report.md", help="Markdown report output path")
     ap.add_argument("--phoenix", action="store_true", help="Also log the run to Arize Phoenix")
     ap.add_argument("--phoenix-project", default="squad-naive-baseline")
     args = ap.parse_args()
@@ -121,7 +123,8 @@ def main() -> None:
           {k.value: v for k, v in sorted(report.taxonomy_counts.items(), key=lambda kv: -kv[1])})
 
     Path(args.out).write_text(report.model_dump_json(indent=2), encoding="utf-8")
-    print(f"\nFull report: {args.out}")
+    Path(args.md).write_text(render_markdown(report), encoding="utf-8")
+    print(f"\nFull report: {args.out}  |  markdown: {args.md}")
 
     if args.phoenix:
         from arh.integrations.phoenix import log_run_to_phoenix

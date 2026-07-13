@@ -2,29 +2,10 @@
 
 Agent Reliability Harness scores any retrieval-grounded or task-based LLM agent against
 ground truth and produces a reliability report — with the **false-positive rate on absent
-content** on the front page. (`arh` is the CLI command; the project's name is Agent
-Reliability Harness.)
+content** on the front page. (`arh` is the Python package name; the project's name is
+Agent Reliability Harness.)
 
 Extracted and generalized from [cuad-rag-eval](https://github.com/TheRealJoeSchro/cuad-rag-eval).
-
-## What it measures
-
-- **Task success rate** against ground truth
-- **Grounding / citation correctness** where the agent claims sources (judge-free
-  headline metric: span/token overlap)
-- **False-positive rate on absent content** — does the agent assert things the ground
-  truth says aren't there? First-class, front-page metric.
-- **Failure taxonomy**: wrong retrieval; right retrieval, wrong extraction;
-  hallucination; abstention errors
-- **Latency and cost** per task
-- Optional **LLM-as-judge** secondary scoring — always reported separately, never
-  blended into headline numbers
-
-## What it does NOT measure
-
-- Answer style, helpfulness, or tone
-- Anything without ground truth — this harness requires labeled task sets
-- Safety / jailbreak robustness
 
 ## Quickstart
 
@@ -55,8 +36,9 @@ AGENT RELIABILITY REPORT — naive baseline on SQuAD 2.0 slice
 
 The baseline asserts an answer whenever it finds superficial word overlap, so it
 hallucinates on 80% of unanswerable questions — exactly the failure mode the harness
-puts on the front page. The full per-task report (with per-article category breakdown)
-lands in `squad_report.json`. To adapt this to your own agent, implement
+puts on the front page. The full report lands in `squad_report.json` (machine-readable,
+per-task detail) and `squad_report.md` (front page: headline metrics, failure taxonomy,
+per-article category breakdown). To adapt this to your own agent, implement
 `AgentAdapter.run_task(task) -> AgentAnswer` (see
 `examples/squad_demo/run_demo.py`) and point it at a task set in the JSONL schema
 (`examples/squad_demo/data/taskset.jsonl` is a working example; regenerate or resize
@@ -66,6 +48,25 @@ The demo data is a slice of the [SQuAD 2.0](https://rajpurkar.github.io/SQuAD-ex
 dev set (Rajpurkar, Jia & Liang, 2018), used under
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); see
 `examples/squad_demo/data/NOTICE`. The harness code itself is MIT.
+
+## What it measures
+
+- **Task success rate** against ground truth
+- **Grounding / citation correctness** where the agent claims sources (judge-free
+  headline metric: span/token overlap)
+- **False-positive rate on absent content** — does the agent assert things the ground
+  truth says aren't there? First-class, front-page metric.
+- **Failure taxonomy**: wrong retrieval; right retrieval, wrong extraction;
+  hallucination; abstention errors
+- **Latency and cost** per task
+- Optional **LLM-as-judge** secondary scoring — always reported separately, never
+  blended into headline numbers
+
+## What it does NOT measure
+
+- Answer style, helpfulness, or tone
+- Anything without ground truth — this harness requires labeled task sets
+- Safety / jailbreak robustness
 
 ## Replay adapters for regression testing
 
@@ -122,6 +123,10 @@ the demo into the same project name accumulates spans; pass
 
 ## Roadmap (post-v1)
 
+- **`arh run` CLI entry point** — single-command runs (`arh run --adapter ... --tasks
+  ... --out report.md`) with dynamic adapter loading. The CLI is currently a stub;
+  today the entry points are the example scripts and the `run_taskset` /
+  `render_markdown` APIs.
 - **Format importers** (`arh import`) for common benchmark formats — SQuAD-style QA,
   CUAD, HuggingFace datasets — so users can convert existing labeled datasets into the
   TaskSet schema without hand-formatting.
