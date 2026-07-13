@@ -15,7 +15,7 @@ intentionally weak baseline agent (word-overlap retrieval + sentence extraction)
 is measured, including FP-on-absent:
 
 ```bash
-git clone <this-repo> && cd agent-reliability-harness
+git clone https://github.com/TheRealJoeSchro/agent-reliability-harness.git && cd agent-reliability-harness
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e .
 python examples/squad_demo/run_demo.py --out squad_report.json
@@ -99,7 +99,7 @@ core runs, and `arize-phoenix` is never imported unless you install the extra.
 #### Local demo (CUAD replay -> Phoenix)
 
 ```bash
-git clone <this-repo> && cd agent-reliability-harness
+git clone https://github.com/TheRealJoeSchro/agent-reliability-harness.git && cd agent-reliability-harness
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e ".[phoenix]" arize-phoenix
 
